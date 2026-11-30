@@ -1,0 +1,53 @@
+[
+    {
+      "category": "WILDLIFE / COASTAL BIRDS",
+      "footerCategory": "WILDLIFE",
+      "title": "OSPREY",
+      "scientificName": "Pandion haliaetus",
+      "description": "A powerful fish-hunting raptor commonly seen around coastal waterways. Its reversible outer toes help secure slippery fish while flying.",
+      "fact": "Ospreys can close their nostrils when diving underwater.",
+      "image": "field_guide/osprey.jpg"
+    },
+    {
+      "category": "WILDLIFE / COASTAL BIRDS",
+      "footerCategory": "WILDLIFE",
+      "title": "GREAT BLUE HERON",
+      "scientificName": "Ardea herodias",
+      "description": "A large wading bird commonly found along marshes, estuaries, and shallow coastal waters. It hunts by standing still before striking quickly at fish and other small prey.",
+      "fact": "Great blue herons can hunt in both freshwater and saltwater habitats.",
+      "image": "field_guide/heron.jpg"
+    },
+    {
+        "category": "WILDLIFE / COASTAL BIRDS",
+        "footerCategory": "WILDLIFE",
+        "title": "AMERICAN OYSTERCATCHER",
+        "scientificName": "Haematopus palliatus",
+        "description": "Recognizable orange bill and coastal shellfish diet.",
+        "image": "field_guide/oystercatcher.jpg"
+    },
+    {
+        "category": "WILDLIFE / COASTAL BIRDS",
+        "footerCategory": "WILDLIFE",
+        "title": "BROWN PELICAN",
+        "scientificName": "Pelecanus occidentalis",
+        "description": "Famous plunge-diving fishing technique.",
+        "image": "field_guide/brown_pelican.jpg"
+    },
+    {
+        "category": "WILDLIFE / FISH AND MARINE LIFE",
+        "footerCategory": "WILDLIFE",
+        "title": "BLUE CRAB",
+        "scientificName": "Callinectes sapidus",
+        "description": "Important commercial and recreational species.",
+        "image": "field_guide/blue_crab.jpg"
+    },
+    {
+        "category": "HISTORY / MARITIME",
+        "footerCategory": "HISTORY",
+        "title": "BLACKBEARD",
+        "subtitle": "Edward Teach • Pirate of the Outer Banks",
+        "description": "One of the most infamous pirates of the early 18th century, Blackbeard operated along the Carolina coast. In November 1718, he was killed near Ocracoke Island during an encounter with British naval forces led by Lieutenant Robert Maynard.",
+        "fact": "Local legend associates Teach's Hole near Ocracoke with Blackbeard, who reportedly used the island's sheltered waters as an anchorage.",
+        "image": "field_guide/blackbeard.jpg"
+    }
+  ]

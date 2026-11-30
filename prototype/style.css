@@ -1,0 +1,627 @@
+
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --ink: #202b2c;
+    --muted-ink: #667170;
+    --paper: #f5f3eb;
+    --line: #aeb4ad;
+    --accent: #a34f3e;
+    --white: #ffffff;
+}
+
+body {
+    margin: 0;
+    padding: 24px;
+    background: var(--white);
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+}
+
+.station-frame {
+    width: min(100%, 1100px);
+    aspect-ratio: 5 / 3;
+    margin: 0 auto;
+    position: relative;
+    overflow: hidden;
+    background: var(--white);
+    border: 1px solid #b9bcb5;
+}
+
+.screen {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    padding: 24px 30px 18px;
+    background: var(--white);
+}
+
+.screen.active {
+    display: flex;
+}
+
+/* SHARED HEADER AND FOOTER */
+
+.screen-header,
+.screen-footer,
+.guide-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+}
+
+.screen-header {
+    min-height: 30px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+    font-weight: bold;
+}
+
+.screen-footer,
+.guide-footer {
+    min-height: 24px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    color: var(--muted-ink);
+    font-size: 9px;
+    letter-spacing: 1.2px;
+}
+
+/* SCREEN 1: LOCAL WEATHER */
+
+.local-content {
+    display: grid;
+    grid-template-columns: 36% 1fr;
+    gap: 25px;
+    flex: 1;
+    min-height: 0;
+    padding: 20px 0;
+}
+
+.lighthouse-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 0;
+}
+
+.lighthouse-image {
+    width: 100%;
+    height: calc(100% - 25px);
+    object-fit: contain;
+}
+
+.lighthouse-caption {
+    font-family: Arial, sans-serif;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--muted-ink);
+    padding-top: 8px;
+}
+
+.weather-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+}
+
+.current-weather {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.eyebrow,
+.metric-label,
+.section-heading {
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    letter-spacing: 1.6px;
+    font-weight: bold;
+}
+
+.eyebrow {
+    color: var(--muted-ink);
+}
+
+.temperature {
+    font-size: clamp(42px, 6vw, 65px);
+    line-height: 1;
+    margin: 5px 0;
+}
+
+.condition {
+    font-size: 16px;
+}
+
+.weather-date {
+    text-align: right;
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    line-height: 1.8;
+    letter-spacing: 1px;
+}
+
+.weather-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding: 12px 0;
+    gap: 8px;
+}
+
+.metric {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.metric strong {
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+}
+
+.metric small,
+.sun-item small,
+.moon-item small {
+    font-family: Arial, sans-serif;
+    font-size: 8px;
+    letter-spacing: 1px;
+    color: var(--muted-ink);
+}
+
+.sun-moon-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.5fr;
+    gap: 10px;
+    padding: 8px 0;
+}
+
+.sun-item,
+.moon-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sun-item div,
+.moon-item div {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.sun-item strong,
+.moon-item strong {
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+}
+
+.sun-symbol,
+.moon-symbol {
+    font-size: 23px;
+    color: var(--accent);
+}
+
+.moon-symbol {
+    color: var(--ink);
+}
+
+.forecast-section {
+    border-top: 1px solid var(--line);
+    padding-top: 10px;
+}
+
+.forecast-days {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding-top: 8px;
+}
+
+.forecast-day {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 3px 10px;
+    font-family: Arial, sans-serif;
+}
+
+.forecast-day > span:first-child {
+    font-size: 9px;
+    letter-spacing: 1px;
+    font-weight: bold;
+}
+
+.forecast-day strong {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    font-family: Georgia, serif;
+    font-size: 25px;
+    font-weight: normal;
+}
+
+.forecast-day > span:nth-child(3),
+.forecast-day small {
+    font-size: 9px;
+    color: var(--muted-ink);
+}
+
+/* SCREEN 2: TIDES */
+
+.tides-content {
+    display: grid;
+    grid-template-columns: 1.7fr 1fr;
+    gap: 25px;
+    flex: 1;
+    min-height: 0;
+    padding: 20px 0;
+}
+
+.tide-chart-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+.tide-chart {
+    width: 100%;
+    margin-top: 12px;
+}
+
+.tide-chart svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.tide-chart text {
+    fill: var(--muted-ink);
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+}
+
+.chart-axis {
+    stroke: var(--muted-ink);
+    stroke-width: 1;
+}
+
+.chart-grid {
+    stroke: var(--line);
+    stroke-width: 1;
+    stroke-dasharray: 4 5;
+}
+
+.tide-line {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 3;
+}
+
+.chart-marker {
+    stroke: var(--accent);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 4;
+}
+
+.tide-marker {
+    fill: var(--accent);
+}
+
+.chart-caption {
+    display: flex;
+    justify-content: space-between;
+    font-family: Arial, sans-serif;
+    font-size: 8px;
+    letter-spacing: 1px;
+    color: var(--muted-ink);
+}
+
+.tide-events {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-top: auto;
+    padding-top: 15px;
+    border-top: 1px solid var(--line);
+}
+
+.tide-event {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.tide-event span,
+.tide-event small {
+    font-family: Arial, sans-serif;
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: var(--muted-ink);
+}
+
+.tide-event strong {
+    font-size: 23px;
+    font-weight: normal;
+}
+
+.marine-panel {
+    border-left: 1px solid var(--line);
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.marine-value {
+    font-size: 29px;
+    margin: 8px 0 3px;
+}
+
+.marine-label,
+.marine-detail {
+    font-family: Arial, sans-serif;
+    font-size: 9px;
+    color: var(--muted-ink);
+    letter-spacing: 1px;
+}
+
+.marine-detail {
+    margin-top: 7px;
+}
+
+.marine-divider {
+    border-top: 1px solid var(--line);
+    margin: 12px 0;
+}
+
+.fishing-outlook {
+    border-top: 1px solid var(--line);
+    padding-top: 12px;
+}
+
+.fishing-outlook strong {
+    display: block;
+    font-size: 24px;
+    margin: 5px 0;
+    color: var(--accent);
+}
+
+.fishing-outlook p {
+    font-size: 11px;
+    line-height: 1.4;
+    margin: 0;
+}
+
+/* SCREEN 3: COASTAL FIELD GUIDE */
+
+.field-guide-content {
+    display: grid;
+    grid-template-columns: 39% 1fr;
+    gap: 28px;
+    flex: 1;
+    min-height: 0;
+    padding: 20px 0;
+}
+
+.guide-illustration {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    border: 1px solid var(--line);
+    padding: 12px;
+    overflow: hidden;
+}
+
+.guide-illustration img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: none;
+}
+
+.guide-illustration img.loaded {
+    display: block;
+}
+
+.image-placeholder {
+    position: absolute;
+    text-align: center;
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    line-height: 1.8;
+    letter-spacing: 2px;
+    color: var(--muted-ink);
+}
+
+.guide-details {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    min-width: 0;
+}
+
+.guide-category {
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1.4px;
+    color: var(--muted-ink);
+    margin-bottom: 10px;
+}
+
+.guide-details h1 {
+    font-size: clamp(25px, 3.2vw, 36px);
+    line-height: 1;
+    letter-spacing: 1px;
+    margin: 0 0 6px;
+    font-weight: normal;
+}
+
+.guide-scientific {
+    font-size: 13px;
+    font-style: italic;
+    color: var(--muted-ink);
+}
+
+.guide-divider {
+    border-top: 1px solid var(--line);
+    margin: 14px 0;
+}
+
+.guide-description,
+.guide-fact {
+    font-size: clamp(12px, 1.4vw, 15px);
+    line-height: 1.5;
+    margin: 0;
+}
+
+.fact-divider {
+    margin-top: 15px;
+}
+
+.guide-fact-heading {
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    margin-bottom: 7px;
+}
+
+.guide-footer {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+}
+
+.guide-footer span:last-child {
+    text-align: right;
+}
+
+/* SCREEN 4: WEATHER ALERT */
+
+.warning-screen {
+    border: 7px solid var(--accent);
+}
+
+.warning-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 25px 35px;
+}
+
+.warning-label {
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    color: var(--accent);
+}
+
+.warning-content h1 {
+    font-size: 35px;
+    font-weight: normal;
+    margin: 12px 0;
+}
+
+.warning-content > p {
+    font-size: 15px;
+    line-height: 1.5;
+    max-width: 650px;
+}
+
+.warning-details {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+    width: 100%;
+    margin-top: 20px;
+    padding: 15px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+}
+
+.warning-details div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.warning-details small,
+.warning-source {
+    font-family: Arial, sans-serif;
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: var(--muted-ink);
+}
+
+.warning-details strong {
+    font-size: 14px;
+}
+
+/* SMALLER BROWSER WINDOWS */
+
+@media (max-width: 650px) {
+    body {
+        padding: 8px;
+    }
+
+    .screen {
+        padding: 12px;
+    }
+
+    .screen-header {
+        font-size: 8px;
+    }
+
+    .local-content {
+        gap: 12px;
+    }
+
+    .temperature {
+        font-size: 38px;
+    }
+
+    .metric strong {
+        font-size: 10px;
+    }
+
+    .sun-moon-row {
+        gap: 5px;
+    }
+
+    .sun-item strong,
+    .moon-item strong {
+        font-size: 9px;
+    }
+
+    .tides-content {
+        gap: 12px;
+    }
+
+    .marine-panel {
+        padding-left: 12px;
+    }
+
+    .field-guide-content {
+        gap: 14px;
+    }
+
+    .guide-description,
+    .guide-fact {
+        font-size: 11px;
+    }
+}

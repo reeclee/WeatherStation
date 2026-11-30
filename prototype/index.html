@@ -1,0 +1,349 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coastal Weather Station</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+    <main class="station-frame">
+
+        <!-- SCREEN 1: LOCAL CONDITIONS -->
+        <section class="screen local-screen active" id="screen-local">
+
+            <header class="screen-header">
+                <span>COASTAL WEATHER STATION</span>
+                <span>OUTER BANKS, NORTH CAROLINA</span>
+            </header>
+
+            <div class="local-content">
+
+                <div class="lighthouse-panel">
+                    <img
+                        src="lighthouse.png"
+                        alt="Coastal lighthouse"
+                        class="lighthouse-image"
+                    >
+                    <div class="lighthouse-caption">
+                        LOCAL CONDITIONS
+                    </div>
+                </div>
+
+                <div class="weather-panel">
+
+                    <div class="current-weather">
+                        <div>
+                            <div class="eyebrow">CURRENT CONDITIONS</div>
+                            <div class="temperature" id="temperature">64°</div>
+                            <div class="condition" id="condition">Partly Cloudy</div>
+                        </div>
+
+                        <div class="weather-date">
+                            <div id="current-day">SUNDAY</div>
+                            <div id="current-date">NOVEMBER 29</div>
+                        </div>
+                    </div>
+
+                    <div class="weather-metrics">
+                        <div class="metric">
+                            <span class="metric-label">WIND</span>
+                            <strong id="wind">NE 12 MPH</strong>
+                            <small id="gusts">GUSTS 18 MPH</small>
+                        </div>
+
+                        <div class="metric">
+                            <span class="metric-label">HUMIDITY</span>
+                            <strong id="humidity">68%</strong>
+                        </div>
+
+                        <div class="metric">
+                            <span class="metric-label">PRESSURE</span>
+                            <strong id="pressure">30.12 IN</strong>
+                        </div>
+                    </div>
+
+                    <div class="sun-moon-row">
+                        <div class="sun-item">
+                            <span class="sun-symbol">↑</span>
+                            <div>
+                                <small>SUNRISE</small>
+                                <strong id="sunrise">6:48 AM</strong>
+                            </div>
+                        </div>
+
+                        <div class="sun-item">
+                            <span class="sun-symbol">↓</span>
+                            <div>
+                                <small>SUNSET</small>
+                                <strong id="sunset">4:52 PM</strong>
+                            </div>
+                        </div>
+
+                        <div class="moon-item">
+                            <span class="moon-symbol" id="moon-symbol">◐</span>
+                            <div>
+                                <small>MOON PHASE</small>
+                                <strong id="moon-phase">Waxing Crescent</strong>
+                                <small id="moon-illumination">18% ILLUMINATION</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="forecast-section">
+                        <div class="section-heading">TWO-DAY FORECAST</div>
+
+                        <div class="forecast-days">
+
+                            <div class="forecast-day">
+                                <span id="forecast-day-1">MONDAY</span>
+                                <strong id="forecast-high-1">68°</strong>
+                                <span id="forecast-condition-1">Sunny</span>
+                                <small id="forecast-low-1">LOW 55°</small>
+                            </div>
+
+                            <div class="forecast-day">
+                                <span id="forecast-day-2">TUESDAY</span>
+                                <strong id="forecast-high-2">66°</strong>
+                                <span id="forecast-condition-2">Cloudy</span>
+                                <small id="forecast-low-2">LOW 54°</small>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <footer class="screen-footer">
+                <span>LOCAL WEATHER</span>
+                <span id="weather-updated">DEMO DATA</span>
+            </footer>
+
+        </section>
+
+
+        <!-- SCREEN 2: TIDES AND FISHING -->
+        <section class="screen tides-screen" id="screen-tides">
+
+            <header class="screen-header">
+                <span>TIDES &amp; FISHING</span>
+                <span>OUTER BANKS, NORTH CAROLINA</span>
+            </header>
+
+            <div class="tides-content">
+
+                <div class="tide-chart-panel">
+
+                    <div class="section-heading">TIDAL MOVEMENT</div>
+
+                    <div class="tide-chart">
+                        <svg viewBox="0 0 620 220"
+                             role="img"
+                             aria-label="Illustrative tide curve">
+
+                            <line x1="35" y1="25" x2="35" y2="180"
+                                  class="chart-axis"/>
+
+                            <line x1="35" y1="180" x2="600" y2="180"
+                                  class="chart-axis"/>
+
+                            <line x1="35" y1="75" x2="600" y2="75"
+                                  class="chart-grid"/>
+
+                            <line x1="35" y1="125" x2="600" y2="125"
+                                  class="chart-grid"/>
+
+                            <path
+                                d="M35 130
+                                   C85 130, 95 35, 180 35
+                                   S275 145, 365 145
+                                   S465 45, 535 45
+                                   S575 100, 600 115"
+                                class="tide-line"
+                            />
+
+                            <line x1="310" y1="25" x2="310" y2="180"
+                                  class="chart-marker"/>
+
+                            <circle cx="310" cy="130" r="7"
+                                    class="tide-marker"/>
+
+                            <text x="35" y="205">12 AM</text>
+                            <text x="175" y="205">6 AM</text>
+                            <text x="310" y="205">12 PM</text>
+                            <text x="450" y="205">6 PM</text>
+                            <text x="565" y="205">12 AM</text>
+
+                        </svg>
+                    </div>
+
+                    <div class="chart-caption">
+                        <span>LOW TIDE</span>
+                        <span>CURRENT STAGE</span>
+                        <span>HIGH TIDE</span>
+                    </div>
+
+                    <div class="tide-events">
+
+                        <div class="tide-event">
+                            <span>NEXT HIGH TIDE</span>
+                            <strong>10:42 AM</strong>
+                            <small>2.8 FT</small>
+                        </div>
+
+                        <div class="tide-event">
+                            <span>NEXT LOW TIDE</span>
+                            <strong>4:56 PM</strong>
+                            <small>0.4 FT</small>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <aside class="marine-panel">
+
+                    <div class="marine-location">
+                        <div class="section-heading">PAMLICO SOUND</div>
+                        <div class="marine-value">1–2 FT</div>
+                        <div class="marine-label">ILLUSTRATIVE WAVE HEIGHT</div>
+                        <div class="marine-detail">WIND NE · 10 MPH</div>
+                    </div>
+
+                    <div class="marine-divider"></div>
+
+                    <div class="marine-location">
+                        <div class="section-heading">ATLANTIC OCEAN</div>
+                        <div class="marine-value">2–3 FT</div>
+                        <div class="marine-label">ILLUSTRATIVE WAVE HEIGHT</div>
+                        <div class="marine-detail">WIND NE · 12 MPH</div>
+                    </div>
+
+                    <div class="fishing-outlook">
+                        <div class="section-heading">FISHING OUTLOOK</div>
+                        <strong>FAIR</strong>
+                        <p>Moderate conditions. Check local marine forecasts before heading out.</p>
+                    </div>
+
+                </aside>
+
+            </div>
+
+            <footer class="screen-footer">
+                <span>MARINE CONDITIONS</span>
+                <span>ILLUSTRATIVE DATA · NOT LIVE TIDE PREDICTIONS</span>
+            </footer>
+
+        </section>
+
+
+        <!-- SCREEN 3: COASTAL FIELD GUIDE -->
+        <section class="screen field-guide-screen" id="screen-field-guide">
+
+            <header class="screen-header">
+                <span>THE COASTAL FIELD GUIDE</span>
+                <span>OUTER BANKS, NC</span>
+            </header>
+
+            <div class="field-guide-content">
+
+                <div class="guide-illustration">
+                    <img id="guide-image" src="" alt="">
+
+                    <div class="image-placeholder" id="guide-placeholder">
+                        SPECIES<br>ILLUSTRATION
+                    </div>
+                </div>
+
+                <article class="guide-details">
+
+                    <div class="guide-category" id="guide-category">
+                        WILDLIFE / COASTAL BIRDS
+                    </div>
+
+                    <h1 id="guide-title">OSPREY</h1>
+
+                    <div class="guide-scientific" id="guide-scientific">
+                        Pandion haliaetus
+                    </div>
+
+                    <div class="guide-divider"></div>
+
+                    <p class="guide-description" id="guide-description"></p>
+
+                    <div class="guide-divider fact-divider"></div>
+
+                    <div class="guide-fact-heading">DID YOU KNOW?</div>
+
+                    <p class="guide-fact" id="guide-fact"></p>
+
+                </article>
+
+            </div>
+
+            <footer class="guide-footer">
+                <span>FIELD NOTES · <span id="guide-footer-category">WILDLIFE</span></span>
+                <span id="guide-counter">01 / 02</span>
+                <span id="guide-month">NOVEMBER</span>
+            </footer>
+
+        </section>
+
+
+        <!-- WEATHER ALERT OVERRIDE -->
+        <section class="screen warning-screen" id="screen-warning">
+
+            <header class="screen-header">
+                <span>COASTAL WEATHER ALERT</span>
+                <span>OUTER BANKS, NORTH CAROLINA</span>
+            </header>
+
+            <div class="warning-content">
+
+                <div class="warning-label">WEATHER WARNING</div>
+
+                <h1 id="warning-title">SEVERE WEATHER WARNING</h1>
+
+                <p id="warning-description">
+                    Hazardous weather conditions may affect the area.
+                </p>
+
+                <div class="warning-details">
+                    <div>
+                        <small>ISSUED</small>
+                        <strong id="warning-issued">--</strong>
+                    </div>
+
+                    <div>
+                        <small>EXPIRES</small>
+                        <strong id="warning-expires">--</strong>
+                    </div>
+
+                    <div>
+                        <small>AREA</small>
+                        <strong id="warning-area">OUTER BANKS</strong>
+                    </div>
+                </div>
+
+                <p class="warning-source">
+                    SOURCE: NATIONAL WEATHER SERVICE
+                </p>
+
+            </div>
+
+            <footer class="screen-footer">
+                <span>WEATHER ALERT</span>
+                <span>FOLLOW OFFICIAL LOCAL GUIDANCE</span>
+            </footer>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
