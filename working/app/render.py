@@ -1,6 +1,7 @@
-
 import json
 import textwrap
+import platform
+
 from pathlib import Path
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -12,6 +13,8 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA_FILE = ROOT / "app" / "weather_data.json"
 ASSETS = ROOT / "assets"
 
+TIMEZONE = ZoneInfo("America/New_York")
+
 WIDTH, HEIGHT = 800, 480
 
 # White background and restrained Spectra 6-compatible colors
@@ -22,7 +25,6 @@ BLUE = (0, 72, 160)
 YELLOW = (255, 210, 0)
 RED = (200, 32, 38)
 
-import platform
 
 if platform.system() == "Windows":
     FONT_SANS = "arial.ttf"
@@ -85,7 +87,6 @@ def get_lighthouse(description):
     return path
 
 
-
 def get_forecast_days(periods):
     """Return the next two days and their nighttime lows."""
     days = []
@@ -125,16 +126,16 @@ def get_forecast_days(periods):
     return days
 
 
-
 def format_date(timestamp):
     """Format the retrieval date in Eastern time."""
     try:
         date = datetime.fromisoformat(timestamp)
-        date = date.astimezone(ZoneInfo("America/New_York"))
+        date = date.astimezone(TIMEZONE)
     except (ValueError, TypeError):
-        date = datetime.now(ZoneInfo("America/New_York"))
+        date = datetime.now(TIMEZONE)
 
     return date.strftime("%A, %B %d").replace(" 0", " ")
+
 
 def draw_metric(draw, x, y, label, value, unit=""):
     draw_text(
@@ -147,6 +148,7 @@ def draw_metric(draw, x, y, label, value, unit=""):
         f"{value}{unit}" if value is not None else "--",
         28, BLACK, "sans"
     )
+
 
 def simplify_forecast(description):
     """Simplify forecast wording without losing key conditions."""
@@ -243,7 +245,6 @@ def draw_weather_icon(draw, x, y, description, size=48):
             ])
 
     def cloud(offset_y=0):
-        # Draw a continuous cloud silhouette.
         draw.ellipse(
             bounds(4, 17 + offset_y, 24, 35 + offset_y),
             fill=white, outline=ink, width=2
@@ -259,7 +260,6 @@ def draw_weather_icon(draw, x, y, description, size=48):
             fill=white, outline=ink, width=2
         )
 
-        # Cover internal outlines.
         draw.rectangle(
             bounds(14, 23 + offset_y, 35, 32 + offset_y),
             fill=white
@@ -431,23 +431,150 @@ def draw_solar_icon(draw, x, y, rising=True):
     draw.line(points, fill=BLACK, width=2)
 
 
-def get_tonight_low(periods):
-    """Return tonight's forecast low when available."""
-    timezone = ZoneInfo("America/New_York")
-    today = datetime.now(timezone).date()
+def get_today_temperatures(weather):
+    """Return the saved forecast high and low for today."""
 
-    for period in periods:
-        if period.get("daytime"):
-            continue
+    today = datetime.now(TIMEZONE).date().isoformat()
 
-        start = datetime.fromisoformat(
-            period["start_time"]
-        ).astimezone(timezone)
+    daily_temperatures = weather.get(
+        "daily_temperatures", {}
+    )
 
-        if start.date() == today:
-            return period.get("temperature")
+    today_data = daily_temperatures.get(today, {})
 
-    return None
+    high = today_data.get("high")
+    low = today_data.get("low")
+
+    return high, low
+
+
+def format_temperature(value):
+    """Format a temperature without unnecessary decimals."""
+
+    if value is None:
+        return "--"
+
+    return f"{value:g}°"
+
+
+def draw_today_temperatures(draw, weather):
+    """Draw today's forecast high and low."""
+
+    high, low = get_today_temperatures(weather)
+
+    # High temperature
+    draw_text(
+        draw, (30, 298),
+        "HIGH",
+        16, BLUE, "sans_bold"
+    )
+
+    draw_text(
+        draw, (84, 291),
+        format_temperature(high),
+        27, BLACK, "serif_bold"
+    )
+
+    # Low temperature
+    draw_text(
+        draw, (165, 298),
+        "LOW",
+        16, BLUE, "sans_bold"
+    )
+
+    draw_text(
+        draw, (213, 291),
+        format_temperature(low),
+        27, BLACK, "serif_bold"
+    )
+
+
+def draw_current_conditions(draw, observation, weather):
+    """Draw the current temperature, description and daily range."""
+
+    draw_text(
+        draw, (30, 102),
+        "CURRENT CONDITIONS",
+        16, BLUE, "sans_bold"
+    )
+
+    temperature = observation.get("temperature_f")
+
+    draw_text(
+        draw, (22, 115),
+        f"{temperature}°" if temperature is not None else "--°",
+        98, BLACK, "serif_bold"
+    )
+
+    conditions = observation.get(
+        "description"
+    ) or "Unavailable"
+
+    conditions = conditions.title()
+
+    condition_size = 28
+
+    condition_lines = wrap_text(
+        draw,
+        conditions,
+        max_width=270,
+        size=condition_size,
+        style="serif_bold"
+    )
+
+    # Reduce the font size for longer weather descriptions.
+    # This reserves space for the high and low temperatures.
+    if len(condition_lines) > 1:
+        condition_size = 23
+
+        condition_lines = wrap_text(
+            draw,
+            conditions,
+            max_width=270,
+            size=condition_size,
+            style="serif_bold"
+        )
+
+    if len(condition_lines) > 2:
+        condition_size = 20
+
+        condition_lines = wrap_text(
+            draw,
+            conditions,
+            max_width=270,
+            size=condition_size,
+            style="serif_bold"
+        )
+
+    if len(condition_lines) > 2:
+        condition_lines = condition_lines[:2]
+
+        last_line = condition_lines[-1]
+
+        while last_line and draw.textlength(
+            last_line + "...",
+            font=font(condition_size, "serif_bold")
+        ) > 270:
+            last_line = last_line[:-1]
+
+        condition_lines[-1] = last_line.rstrip() + "..."
+
+    # Keep single-line descriptions near their original
+    # position. Move two-line descriptions slightly upward.
+    condition_y = 245 if len(condition_lines) == 1 else 232
+
+    for index, line in enumerate(condition_lines):
+        draw_text(
+            draw,
+            (30, condition_y + index * (condition_size + 3)),
+            line,
+            condition_size,
+            BLACK,
+            "serif_bold"
+        )
+
+    draw_today_temperatures(draw, weather)
+
 
 def main():
     with open(DATA_FILE, encoding="utf-8") as file:
@@ -460,7 +587,7 @@ def main():
     image = Image.new("RGB", (WIDTH, HEIGHT), PAPER)
     draw = ImageDraw.Draw(image)
 
-        # HEADER
+    # HEADER
     draw_text(
         draw, (28, 12),
         "OUTER BANKS",
@@ -474,8 +601,9 @@ def main():
     )
 
     date = datetime.now(
-        ZoneInfo("America/New_York")
+        TIMEZONE
     ).strftime("%A, %B %d").replace(" 0", " ")
+
     weekday, calendar_date = date.split(", ", 1)
 
     draw_text(
@@ -494,53 +622,11 @@ def main():
     draw.line((28, 80, 772, 80), fill=BLACK, width=2)
 
     # CURRENT CONDITIONS
-    draw_text(
-        draw, (30, 102),
-        "CURRENT CONDITIONS",
-        16, BLUE, "sans_bold"
-    )
-
-    temperature = observation.get("temperature_f")
-
-    draw_text(
-        draw, (22, 115),
-        f"{temperature}°" if temperature is not None else "--°",
-        98, BLACK, "serif_bold"
-    )
-
-    conditions = observation.get("description") or "Unavailable"
-
-    condition_lines = wrap_text(
+    draw_current_conditions(
         draw,
-        conditions.title(),
-        max_width=270,
-        size=28,
-        style="serif_bold"
+        observation,
+        weather
     )
-
-    for index, line in enumerate(condition_lines[:2]):
-        draw_text(
-            draw, (30, 245 + index * 31),
-            line,
-            28, BLACK, "serif_bold"
-        )
-
-    
-    # TONIGHT'S LOW
-    tonight_low = get_tonight_low(forecast)
-
-    if tonight_low is not None and len(condition_lines) == 1:
-        draw_text(
-            draw, (30, 294),
-            "TONIGHT'S LOW",
-            16, BLUE, "sans_bold"
-        )
-
-        draw_text(
-            draw, (190, 287),
-            f"{tonight_low}°",
-            27, BLACK, "serif_bold"
-        )
 
     # WEATHER MEASUREMENTS
     wind = observation.get("wind_mph")
@@ -548,7 +634,6 @@ def main():
 
     wind_display = f"{wind} mph" if wind is not None else None
 
-    # Convert wind direction from degrees to compass direction.
     compass = [
         "N", "NE", "E", "SE",
         "S", "SW", "W", "NW"
@@ -586,7 +671,7 @@ def main():
         " inHg"
     )
 
-    # Subtle measurement separators
+    # Measurement separators
     draw.line((320, 166, 535, 166), fill=BLACK, width=1)
     draw.line((320, 243, 535, 243), fill=BLACK, width=1)
 
@@ -599,9 +684,10 @@ def main():
         lighthouse_path = ASSETS / "lighthouse.png"
 
     if lighthouse_path.exists():
-        lighthouse = Image.open(lighthouse_path).convert("RGBA")
+        lighthouse = Image.open(
+            lighthouse_path
+        ).convert("RGBA")
 
-        # Smaller artwork, fully contained in its own area.
         lighthouse.thumbnail(
             (180, 225),
             Image.Resampling.LANCZOS
@@ -612,21 +698,41 @@ def main():
 
         image.paste(lighthouse, (x, y), lighthouse)
 
-
     # DAILY ALMANAC SECTION
 
     # Forecast top border
-    draw.line((280,328,772,328),fill=BLUE,width=3)
+    draw.line(
+        (280, 328, 772, 328),
+        fill=BLUE,
+        width=3
+    )
 
     # Section headings
-    draw_text(draw,(30,341),"SUN & MOON",16,BLUE,"sans_bold")
-    draw_text(draw,(280,337),"The days ahead",25,BLACK,"serif_bold")
+    draw_text(
+        draw, (30, 341),
+        "SUN & MOON",
+        16, BLUE, "sans_bold"
+    )
+
+    draw_text(
+        draw, (280, 337),
+        "The days ahead",
+        25, BLACK, "serif_bold"
+    )
 
     # Forecast heading underline
-    draw.line((280,368,772,368),fill=BLUE,width=1)
+    draw.line(
+        (280, 368, 772, 368),
+        fill=BLUE,
+        width=1
+    )
 
     # Vertical section divider
-    draw.line((265,340,265,470),fill=GREY,width=1)
+    draw.line(
+        (265, 340, 265, 470),
+        fill=GREY,
+        width=1
+    )
 
     # TODAY'S ASTRONOMY
 
@@ -783,7 +889,8 @@ def main():
                 (x, 435 + line_index * 20),
                 line,
                 description_size,
-                BLACK, "sans"
+                BLACK,
+                "sans"
             )
 
     # SAVE PREVIEW
@@ -795,4 +902,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

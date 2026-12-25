@@ -1,4 +1,3 @@
-
 """
 Weather Station - National Weather Service data
 Location: Rodanthe, North Carolina
@@ -7,6 +6,7 @@ Location: Rodanthe, North Carolina
 import json
 from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import requests
 
@@ -15,9 +15,11 @@ LONGITUDE = -75.47
 
 BASE_URL = "https://api.weather.gov"
 
-# Replace with a real contact email before deploying.
+TIMEZONE = ZoneInfo("America/New_York")
+DATA_FILE = Path(__file__).parent / "weather_data.json"
+
 HEADERS = {
-    "User-Agent": "OuterBanksWeatherStation/1.0 (contact: rdclayton18@gmail.com)",
+    "User-Agent": "OuterBanksWeatherStation/1.0",
     "Accept": "application/geo+json",
 }
 
@@ -39,6 +41,7 @@ def convert_temperature(value):
     """Convert Celsius to Fahrenheit."""
     if value is None:
         return None
+
     return round((value * 9 / 5) + 32)
 
 
@@ -56,7 +59,6 @@ def convert_wind_speed(value, unit_code):
     return round(value)
 
 
-
 def get_observation(stations_url):
     """Find the nearby station with the most complete readings."""
     station_data = get_json(stations_url)
@@ -65,7 +67,6 @@ def get_observation(stations_url):
     best_observation = None
     best_score = -1
 
-    # Check nearby stations until we find a sufficiently complete report.
     for station in stations[:10]:
         station_properties = station.get("properties", {})
         station_id = station_properties.get("stationIdentifier")
@@ -130,7 +131,6 @@ def get_observation(stations_url):
                 best_score = score
                 best_observation = observation
 
-            # Five populated fields means we have a complete report.
             if score == 5:
                 break
 
@@ -139,7 +139,6 @@ def get_observation(stations_url):
             continue
 
     return best_observation
-
 
 
 def get_forecast(forecast_url):
@@ -167,6 +166,133 @@ def get_forecast(forecast_url):
         })
 
     return forecast
+
+
+def load_previous_weather():
+    """Load previously saved forecasts when available."""
+    try:
+        with open(DATA_FILE, encoding="utf-8") as file:
+            data = json.load(file)
+
+        return data if isinstance(data, dict) else {}
+
+    except (OSError, ValueError):
+        return {}
+
+
+def merge_daily_temperatures(daily, periods):
+    """
+    Add forecast high and low temperatures to a date-indexed
+    dictionary.
+
+    Daytime periods provide the high.
+    Evening periods provide the following overnight low.
+    """
+
+    for period in periods:
+        timestamp = period.get("start_time")
+        temperature = period.get("temperature")
+        daytime = period.get("daytime")
+        unit = period.get("temperature_unit", "F")
+
+        if not timestamp or temperature is None:
+            continue
+
+        if daytime is not True and daytime is not False:
+            continue
+
+        try:
+            start = datetime.fromisoformat(
+                timestamp
+            ).astimezone(TIMEZONE)
+
+        except (ValueError, TypeError):
+            continue
+
+        # NWS forecasts normally use Fahrenheit.
+        if unit == "C":
+            temperature = convert_temperature(temperature)
+        elif unit != "F":
+            continue
+
+        if not isinstance(temperature, (int, float)):
+            continue
+
+        # An overnight period beginning after midnight
+        # belongs to the preceding evening.
+        forecast_date = start.date()
+
+        if not daytime and start.hour < 6:
+            from datetime import timedelta
+            forecast_date -= timedelta(days=1)
+
+        date_key = forecast_date.isoformat()
+
+        if date_key not in daily:
+            daily[date_key] = {
+                "high": None,
+                "low": None,
+            }
+
+        if daytime:
+            daily[date_key]["high"] = temperature
+        else:
+            daily[date_key]["low"] = temperature
+
+    return daily
+
+
+def get_daily_temperatures(forecast, previous_weather):
+    """
+    Preserve previously retrieved daily high/low forecasts
+    when the NWS no longer returns an earlier forecast period.
+    """
+
+    today = datetime.now(TIMEZONE).date().isoformat()
+
+    daily = {}
+
+    # Preserve existing date-indexed forecast values.
+    previous_daily = previous_weather.get(
+        "daily_temperatures", {}
+    )
+
+    if isinstance(previous_daily, dict):
+        for date_key, values in previous_daily.items():
+
+            if not isinstance(values, dict):
+                continue
+
+            try:
+                datetime.strptime(date_key, "%Y-%m-%d")
+            except (ValueError, TypeError):
+                continue
+
+            if date_key >= today:
+                daily[date_key] = {
+                    "high": values.get("high"),
+                    "low": values.get("low"),
+                }
+
+    # Recover temperatures from the previous forecast.
+    # This also supports weather_data.json files created
+    # before daily temperature caching was introduced.
+    merge_daily_temperatures(
+        daily,
+        previous_weather.get("forecast", [])
+    )
+
+    # New forecasts take precedence over saved forecasts.
+    merge_daily_temperatures(daily, forecast)
+
+    # Discard previous days.
+    daily = {
+        date_key: values
+        for date_key, values in daily.items()
+        if date_key >= today
+    }
+
+    return daily
 
 
 def get_alerts():
@@ -198,6 +324,8 @@ def get_weather():
     """Retrieve all weather data for the station."""
     print("Connecting to the National Weather Service...")
 
+    previous_weather = load_previous_weather()
+
     points_url = (
         f"{BASE_URL}/points/{LATITUDE},{LONGITUDE}"
     )
@@ -211,13 +339,24 @@ def get_weather():
     forecast_url = properties.get("forecast")
 
     if not observation_url or not forecast_url:
-        raise RuntimeError("NWS did not return required endpoints.")
+        raise RuntimeError(
+            "NWS did not return required endpoints."
+        )
 
     print("Retrieving current observations...")
     observation = get_observation(observation_url)
 
     print("Retrieving forecast...")
     forecast = get_forecast(forecast_url)
+
+    if not forecast:
+        raise RuntimeError("NWS returned an empty forecast.")
+
+    print("Updating daily high and low temperatures...")
+    daily_temperatures = get_daily_temperatures(
+        forecast,
+        previous_weather
+    )
 
     print("Checking active alerts...")
     alerts = get_alerts()
@@ -228,9 +367,10 @@ def get_weather():
             "latitude": LATITUDE,
             "longitude": LONGITUDE,
         },
-        "retrieved_at": datetime.now().astimezone().isoformat(),
+        "retrieved_at": datetime.now(TIMEZONE).isoformat(),
         "observation": observation,
         "forecast": forecast,
+        "daily_temperatures": daily_temperatures,
         "alerts": alerts,
     }
 
@@ -241,12 +381,16 @@ def main():
     try:
         weather = get_weather()
 
-        output_path = Path(__file__).parent / "weather_data.json"
+        # Write to a temporary file before replacing the cache.
+        # A failed write will not destroy the previous data.
+        temporary_path = DATA_FILE.with_suffix(".json.tmp")
 
-        output_path.write_text(
+        temporary_path.write_text(
             json.dumps(weather, indent=2),
             encoding="utf-8",
         )
+
+        temporary_path.replace(DATA_FILE)
 
         print("\n" + "=" * 45)
         print("RODANTHE WEATHER STATION")
@@ -264,6 +408,29 @@ def main():
         else:
             print("Current observations unavailable.")
 
+        today = datetime.now(TIMEZONE).date().isoformat()
+
+        today_temperatures = weather[
+            "daily_temperatures"
+        ].get(today, {})
+
+        high = today_temperatures.get("high")
+        low = today_temperatures.get("low")
+
+        print("\nTODAY'S FORECAST TEMPERATURES")
+
+        print(
+            f"High: {high}°F"
+            if high is not None
+            else "High: Unavailable"
+        )
+
+        print(
+            f"Low: {low}°F"
+            if low is not None
+            else "Low: Unavailable"
+        )
+
         print("\nFORECAST")
 
         for period in weather["forecast"][:6]:
@@ -279,13 +446,15 @@ def main():
         for alert in weather["alerts"]:
             print(f" - {alert['event']}: {alert['headline']}")
 
-        print(f"\nFull data saved to: {output_path}")
+        print(f"\nFull data saved to: {DATA_FILE}")
 
     except requests.RequestException as error:
         print(f"\nWeather API request failed: {error}")
+        raise SystemExit(1)
 
-    except (KeyError, ValueError, RuntimeError) as error:
+    except (KeyError, ValueError, RuntimeError, OSError) as error:
         print(f"\nWeather data error: {error}")
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
