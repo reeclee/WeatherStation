@@ -1,0 +1,35 @@
+# Python environments
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Runtime data
+**/app/weather_data.json
+**/app/tide_data.json
+**/app/marine_data.json
+*.tmp
+
+# Generated display images
+preview*.png
+
+# Logs
+logs/
+*.log
+
+# Credentials and local configuration
+.env
+.env.*
+*.pem
+*.key
+*.nmconnection
+credentials.json
+
+# Temporary testing files
+test_wifi.py
+*.backup
+*.bak
+
+# Operating system files
+.DS_Store
+Thumbs.db

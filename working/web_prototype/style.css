@@ -2,6 +2,7 @@
     box-sizing: border-box;
 }
 
+/* COLORS */
 :root {
     --ink: #202b2c;
     --muted-ink: #667170;
@@ -579,7 +580,7 @@ body {
 }
 
 .guide-scientific {
-    font-size: 13px;
+    font-size: 24px;
     font-style: italic;
     color: var(--muted-ink);
 }
@@ -602,7 +603,7 @@ body {
 
 .guide-fact-heading {
     font-family: Arial, sans-serif;
-    font-size: 10px;
+    font-size: 14px;
     font-weight: bold;
     letter-spacing: 1.5px;
     margin-bottom: 7px;

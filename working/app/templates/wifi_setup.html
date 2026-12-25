@@ -1,0 +1,293 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Outer Banks Weather Station | Setup</title>
+    <style>
+        :root {
+            --blue: #174b75;
+            --ink: #202b33;
+            --muted: #65737d;
+            --border: #d5dce1;
+            --paper: #f3f5f6;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px 16px;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: Arial, sans-serif;
+            line-height: 1.5;
+        }
+
+        main {
+            max-width: 440px;
+            margin: 20px auto;
+            padding: 28px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        header {
+            text-align: center;
+            padding-bottom: 24px;
+            border-bottom: 2px solid var(--blue);
+        }
+
+        header svg {
+            width: 130px;
+            height: 90px;
+            color: var(--blue);
+        }
+
+        h1 {
+            font-family: Georgia, serif;
+            font-weight: normal;
+            font-size: 34px;
+            color: var(--blue);
+            margin: 0;
+        }
+
+        .subtitle {
+            font-size: 11px;
+            letter-spacing: 2px;
+            color: var(--blue);
+            margin: 4px 0 0;
+        }
+
+        h2 {
+            font-family: Georgia, serif;
+            font-weight: normal;
+            font-size: 25px;
+            margin: 24px 0 8px;
+        }
+
+        .description {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            font-size: 16px;
+            color: var(--ink);
+            background: white;
+        }
+
+        input:focus {
+            outline: 2px solid var(--blue);
+            outline-offset: 2px;
+        }
+
+        .field {
+            margin-bottom: 20px;
+        }
+
+        .password-field {
+            position: relative;
+        }
+
+        .password-field input {
+            padding-right: 65px;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--blue);
+            cursor: pointer;
+            font-size: 13px;
+            padding: 8px;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-weight: normal;
+            margin-bottom: 22px;
+        }
+
+        .checkbox-row input {
+            width: 17px;
+            height: 17px;
+            accent-color: var(--blue);
+        }
+
+        .connect-button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 5px;
+            background: var(--blue);
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .privacy {
+            font-size: 12px;
+            text-align: center;
+            color: var(--muted);
+            margin-top: 16px;
+        }
+
+        #status {
+            font-size: 14px;
+            margin-top: 16px;
+            color: var(--blue);
+        }
+
+        footer {
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            color: var(--muted);
+        }
+    </style>
+</head>
+<body>
+<main>
+    <header>
+        <svg viewBox="0 0 160 100"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.8"
+             aria-hidden="true">
+            <path d="M64 79 L70 28 H90 L96 79 Z"/>
+            <path d="M67 28 H93 V15 H67 Z"/>
+            <path d="M63 15 L80 3 L97 15 Z"/>
+            <path d="M80 15 V28"/>
+            <path d="M69 21 H91"/>
+            <path d="M69 42 H91"/>
+            <path d="M67 57 H93"/>
+            <path d="M75 79 V66 H85 V79"/>
+            <path d="M57 18 L25 10 M103 18 L135 10"/>
+            <path d="M57 25 L20 34 M103 25 L140 34"/>
+            <path d="M20 83 Q35 76 50 83 T80 83 T110 83 T140 83"/>
+            <path d="M30 93 Q45 86 60 93 T90 93 T120 93"/>
+        </svg>
+
+        <h1>Outer Banks</h1>
+        <p class="subtitle">COASTAL WEATHER STATION</p>
+    </header>
+
+    <h2>Connect to Wi-Fi</h2>
+
+    <p class="description">
+        Connect your weather station to receive local weather,
+        tide predictions and coastal conditions.
+    </p>
+
+    <form id="wifi-form" method="post" action="/connect">
+        <div class="field">
+            <label for="ssid">Network name (SSID)</label>
+            <input
+                type="text"
+                id="ssid"
+                name="ssid"
+                placeholder="Enter network name"
+                autocapitalize="none"
+                autocorrect="off"
+                spellcheck="false"
+                required
+            >
+        </div>
+
+        <div class="field">
+            <label for="password">Wi-Fi password</label>
+
+            <div class="password-field">
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter Wi-Fi password"
+                    autocomplete="off"
+                    required
+                >
+
+                <button
+                    type="button"
+                    class="password-toggle"
+                    id="toggle-password"
+                    aria-label="Show password"
+                >
+                    Show
+                </button>
+            </div>
+        </div>
+
+        <label class="checkbox-row">
+            <input type="checkbox" name="hidden" value="yes">
+            This is a hidden network
+        </label>
+
+        <button class="connect-button" type="submit">
+            Connect weather station
+        </button>
+
+        <p id="status" role="status"></p>
+    </form>
+
+    <p class="privacy">
+        Local setup only. No account or cloud service required.
+    </p>
+
+    <footer>RODANTHE &middot; NORTH CAROLINA</footer>
+</main>
+
+<script>
+    const password = document.getElementById("password");
+    const toggle = document.getElementById("toggle-password");
+    const form = document.getElementById("wifi-form");
+    const status = document.getElementById("status");
+
+    toggle.addEventListener("click", () => {
+        const visible = password.type === "text";
+        password.type = visible ? "password" : "text";
+        toggle.textContent = visible ? "Show" : "Hide";
+        toggle.setAttribute(
+            "aria-label",
+            visible ? "Show password" : "Hide password"
+        );
+    });
+
+    form.addEventListener("submit", () => {
+        status.textContent = "Submitting Wi-Fi credentials...";
+    });
+
+    window.addEventListener("pageshow", () => {
+        status.textContent = "";
+    });
+</script>
+</body>
+</html>
