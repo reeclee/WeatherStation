@@ -14,7 +14,8 @@ from render import (
     wrap_text,
     PAPER,
     BLACK,
-    BLUE
+    BLUE,
+    RED
 )
 
 from tides import get_tide_status
@@ -382,12 +383,12 @@ def draw_tide_chart(draw, tide_data, now):
                     x, dash_y,
                     x, min(dash_y + 4, chart_bottom)
                 ),
-                fill=BLACK, width=1
+                fill=RED, width=1
             )
 
         draw.ellipse(
             (x - 5, y - 5, x + 5, y + 5),
-            fill=BLACK,
+            fill=RED,
             outline=PAPER,
             width=2
         )
@@ -402,7 +403,7 @@ def draw_tide_chart(draw, tide_data, now):
         draw_text(
             draw, (label_x, 122),
             "NOW",
-            12, BLUE, "sans_bold",
+            12, RED, "sans_bold",
             anchor="mm"
         )
 
